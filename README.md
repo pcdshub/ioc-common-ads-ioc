@@ -24,6 +24,23 @@ Dependencies
 * [autosave](https://github.com/epics-modules/autosave)
 * [calc](https://github.com/epics-modules/calc)
 
+TwinCAT motor limit alarms
+=========================
+
+The `tcmotor` record defaults to `HLSV=NO_ALARM`, like the motor record.
+Set `HLSV` to `MINOR` or `MAJOR` to alarm on either limit switch or on a
+target (`VAL`) outside the configured `HLM`/`LLM` range. High conditions
+report `HIGH`, low conditions report `LOW`, and high takes precedence when
+both are active. Two zero limits mean unconfigured soft limits. `LLSV` and
+`LSV` do not control these alarms. `LVIO` separately reports whether the
+readback is outside the configured range, regardless of `HLSV`. As in the
+motor record, an enabled limit alarm takes precedence over the PLC error
+`STATE` alarm; input link failures can still raise `INVALID`.
+
+The limit inputs are derived from the PLC's forward/backward enabled signals;
+verify those signals represent the desired limit conditions. `tcmotor` does
+not yet implement the motor record's dial coordinates or `DIR` conversion.
+
 EtherCAT terminal state requests
 ================================
 

@@ -895,31 +895,20 @@ static long process(struct dbCommon *pcommon)
     compute_tdir(prec);
     compute_msta(prec);
 
-    /*
-     * Recompute LVIO after RBV and soft limits are updated.
-     * compute_lvio() must run before the alarm block below so LVIO can
-     * contribute to severity.
-     * */
+    /* Recompute LVIO after RBV and soft limits are updated. */
     compute_lvio(prec);
 
-    /* Set record severity based on axis state. Each call to recGblSetSevr
-     * only raises severity (priority is highest-wins), so multiple sources
-     * can contribute and the worst one survives.
-     *
-     *   HLS=1 (high limit hit)  -> HLSV (default MAJOR)
-     *   LLS=1 (low limit hit)   -> LLSV (default MAJOR)
-     *   LVIO=1 (soft limit hit) -> LSV  (default MAJOR)
-     *   LERR=1 (PLC error)      -> hardcoded MAJOR; equivalent to motor
-     *                              record SLIP_STALL/PROBLEM, always severe
-     * HLS/LLS are active-high (1=limit hit), inverted at read time.
-     */
-    if (prec->hls)
+    /* VAL and the PLC limits share the same coordinates; DIR is not yet
+     * implemented. Like LVIO, treat two zero limits as unconfigured. */
+    if (prec->hlsv &&
+        (prec->hls || ((prec->hlm != 0.0 || prec->llm != 0.0) &&
+                       prec->val > prec->hlm)))
         recGblSetSevr(prec, HIGH_ALARM, prec->hlsv);
-    if (prec->lls)
-        recGblSetSevr(prec, LOW_ALARM,  prec->llsv);
-    if (prec->lvio)
-        recGblSetSevr(prec, HW_LIMIT_ALARM, prec->lsv);
-    if (prec->lerr)
+    else if (prec->hlsv &&
+             (prec->lls || ((prec->hlm != 0.0 || prec->llm != 0.0) &&
+                            prec->val < prec->llm)))
+        recGblSetSevr(prec, LOW_ALARM, prec->hlsv);
+    else if (prec->lerr)
         recGblSetSevr(prec, STATE_ALARM, MAJOR_ALARM);
 
     /*

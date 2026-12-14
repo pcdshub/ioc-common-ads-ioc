@@ -240,30 +240,27 @@ recordtype(tcmotor) {
     }
 
     # -----------------------------------------------------------------------
-    # Alarm severity menus — selectable per record instance, matching the
-    # motor record convention. Defaults are MAJOR; templates may override.
-    # Severities raised via recGblSetSevr in process(), with priority
-    # determined by recGblSetSevr's own "highest wins" semantics.
+    # HLSV controls both limit switches and out-of-range target positions,
+    # as in the motor record. LLSV and LSV are compatibility fields and
+    # do not control limit alarms.
     # -----------------------------------------------------------------------
     field(HLSV, DBF_MENU) {
-        prompt("High Limit Switch Severity")
+        prompt("Limit Violation Severity")
         promptgroup("70 - Alarm")
+        pp(TRUE)
         interest(1)
-        initial("MAJOR")
         menu(menuAlarmSevr)
     }
     field(LLSV, DBF_MENU) {
-        prompt("Low Limit Switch Severity")
+        prompt("Lolo Severity")
         promptgroup("70 - Alarm")
         interest(1)
-        initial("MAJOR")
         menu(menuAlarmSevr)
     }
     field(LSV, DBF_MENU) {
-        prompt("Limit Violation Severity")
+        prompt("Low Severity")
         promptgroup("70 - Alarm")
         interest(1)
-        initial("MAJOR")
         menu(menuAlarmSevr)
     }
 
@@ -347,6 +344,7 @@ recordtype(tcmotor) {
         promptgroup("30 - Action")
         asl(ASL0)
         special(SPC_MOD)
+        pp(TRUE)
         interest(1)
     }
 
