@@ -14,9 +14,6 @@ record(tcmotor, "$(PREFIX)$(M)") {
     field(EGU,   "$(EGU=mm)")
     field(PREC,  "$(PREC=3)")
     field(PINI,  "YES")
-    field(HLSV, "MAJOR")
-    field(LLSV, "MAJOR")
-    field(LSV,  "MAJOR")
     field(IDLY,  "$(IDLY=30)")
 
     field(INP_RBV,  "$(PREFIX)$(M):fActPosition_RBV CP MS")
