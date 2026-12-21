@@ -524,12 +524,15 @@ static void compute_msta(tcmotorRecord *prec)
     if (prec->movn)  msta |= MSTA_MOVING;
     if (prec->hmng)  msta |= MSTA_HOMING;
 
-    /* COMM_ERR is set if any input/output link failed last cycle.
-     * Note: prec->stat reflects last cycle's committed status (this cycle's
-     * is still being accumulated in nsta until recGblResetAlarms runs), so
-     * COMM_ERR lags by one process cycle. At a 100ms scan rate this is
-     * not operationally significant. */
-    if (prec->stat == LINK_ALARM)
+    /* COMM_ERR is set if an input or output link failed in this cycle.
+     * process() calls this after all its link reads, and the only alarm
+     * raised before that point is LINK_ALARM from the link helpers, so
+     * nsta (this cycle's status, committed later by recGblResetAlarms)
+     * is LINK_ALARM exactly when a link failed now. prec->stat holds the
+     * previous cycle's status: when the first pass at init failed its link
+     * reads and the second pass succeeded, the second pass cleared STAT but
+     * set COMM_ERR, and on an idle axis no later pass cleared it. */
+    if (prec->nsta == LINK_ALARM)
         msta |= MSTA_COMM_ERR;
 
     prec->msta = msta;
